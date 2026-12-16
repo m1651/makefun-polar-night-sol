@@ -198,9 +198,11 @@ def stop_orders(state, tradable):
                            "qty": holding.qty, "max_slippage_bps": SLIPPAGE_BPS})
             cooldown_until[symbol] = tradable + COOLDOWN_BARS
         elif pnl >= 0.18 and len(closes) >= 4 and ret_over(closes, 3) < 0:
-            orders.append({"side": "sell", "symbol": symbol,
-                           "qty": holding.qty // 2,
-                           "max_slippage_bps": SLIPPAGE_BPS})
+            trim_qty = holding.qty // 2
+            if trim_qty > 0:    # a one-unit holding cannot be halved
+                orders.append({"side": "sell", "symbol": symbol,
+                               "qty": trim_qty,
+                               "max_slippage_bps": SLIPPAGE_BPS})
     return orders
 
 
